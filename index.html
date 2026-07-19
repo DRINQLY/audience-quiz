@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who Are You Even Talking To? A Marketing Quiz for Founders</title>
+<meta name="description" content="A 2-minute quiz that tells you which generation you should actually be marketing to, and where to find them. Free, by Hailei Schatz.">
+<link rel="canonical" href="https://drinqly.github.io/audience-quiz/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Who Are You Even Talking To?">
+<meta property="og:description" content="Take the 2-minute quiz and find out which generation you should be marketing to, and exactly where to reach them.">
+<meta property="og:image" content="https://drinqly.github.io/audience-quiz/og.png">
+<meta property="og:url" content="https://drinqly.github.io/audience-quiz/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Who Are You Even Talking To?">
+<meta name="twitter:description" content="A 2-minute marketing quiz for founders. Find your people.">
+<meta name="twitter:image" content="https://drinqly.github.io/audience-quiz/og.png">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ink:#1b241f; --paper:#fbfaf5; --line:rgba(27,36,31,.14);
+    --accent:#f5d874;               /* set per-question by JS */
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  html,body{height:100%}
+  body{font-family:var(--sans); color:var(--ink); background:var(--accent);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+    transition:background .45s cubic-bezier(.22,1,.36,1)}
+  ::selection{background:var(--ink); color:var(--paper)}
+
+  /* progress */
+  #bar{position:fixed; top:0; left:0; right:0; height:8px; background:rgba(27,36,31,.12); z-index:50; opacity:0; transition:opacity .3s}
+  #bar.on{opacity:1}
+  #barfill{height:100%; width:0; background:var(--ink); transition:width .45s cubic-bezier(.22,1,.36,1)}
+
+  .wrap{min-height:100%; min-height:100dvh; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; padding:48px 22px 40px; text-align:center; position:relative}
+  .maxw{width:100%; max-width:640px; margin:0 auto}
+
+  .kicker{font-family:var(--mono); font-size:13px; font-weight:700; letter-spacing:.18em;
+    text-transform:uppercase; margin-bottom:22px; opacity:.72}
+  .kicker b{background:var(--ink); color:var(--accent); padding:3px 8px; border-radius:5px; letter-spacing:.14em}
+
+  h1.big{font-size:clamp(38px,8.6vw,72px); font-weight:900; line-height:.96; letter-spacing:-.03em; margin:0 0 20px}
+  .lede{font-size:clamp(16px,2.4vw,19px); line-height:1.5; max-width:30ch; margin:0 auto 34px; font-weight:500; opacity:.85}
+
+  .btn{appearance:none; border:none; cursor:pointer; font-family:var(--sans); font-weight:800;
+    background:var(--ink); color:var(--paper); font-size:19px; letter-spacing:.01em;
+    padding:20px 40px; border-radius:999px; transition:transform .18s, box-shadow .18s;
+    box-shadow:0 10px 0 rgba(27,36,31,.18)}
+  .btn:hover{transform:translateY(-3px); box-shadow:0 13px 0 rgba(27,36,31,.18)}
+  .btn:active{transform:translateY(1px); box-shadow:0 6px 0 rgba(27,36,31,.18)}
+  .btn.ghost{background:transparent; color:var(--ink); box-shadow:inset 0 0 0 3px var(--ink); font-size:16px; padding:14px 28px}
+  .btn.ghost:hover{background:var(--ink); color:var(--accent)}
+
+  .finehint{font-family:var(--mono); font-size:12.5px; margin-top:24px; opacity:.6; letter-spacing:.02em}
+
+  /* question screen */
+  .qtop{font-family:var(--mono); font-size:14px; font-weight:700; letter-spacing:.14em; opacity:.7; margin-bottom:18px}
+  .qtext{font-size:clamp(26px,5.4vw,40px); font-weight:900; line-height:1.06; letter-spacing:-.02em; margin:0 auto 30px; max-width:18ch}
+  .answers{display:flex; flex-direction:column; gap:12px; width:100%; max-width:520px; margin:0 auto}
+  .ans{display:flex; align-items:center; gap:14px; text-align:left; width:100%;
+    background:var(--paper); color:var(--ink); border:2px solid transparent; border-radius:16px;
+    padding:17px 18px; font-size:17px; font-weight:600; line-height:1.25; cursor:pointer;
+    transition:transform .14s, box-shadow .14s, background .14s, color .14s;
+    box-shadow:0 4px 0 rgba(27,36,31,.16)}
+  .ans:hover{transform:translateY(-2px); box-shadow:0 7px 0 rgba(27,36,31,.16)}
+  .ans:active{transform:translateY(1px)}
+  .ans .k{flex:none; width:30px; height:30px; border-radius:8px; background:var(--ink); color:var(--accent);
+    font-family:var(--mono); font-weight:700; font-size:14px; display:grid; place-items:center}
+  .ans.sel{background:var(--ink); color:var(--paper); transform:translateY(-2px)}
+  .ans.sel .k{background:var(--accent); color:var(--ink)}
+  .backbtn{position:absolute; top:26px; left:20px; background:none; border:none; cursor:pointer;
+    font-family:var(--mono); font-size:13px; font-weight:700; letter-spacing:.08em; color:var(--ink);
+    opacity:.6; padding:8px}
+  .backbtn:hover{opacity:1}
+
+  /* calculating */
+  .calc .qtext{margin-bottom:26px}
+  .loadbar{width:min(360px,80vw); height:12px; border-radius:999px; background:rgba(27,36,31,.15); overflow:hidden; margin:0 auto}
+  .loadbar i{display:block; height:100%; width:0; background:var(--ink); border-radius:999px; animation:load 1.7s cubic-bezier(.5,0,.2,1) forwards}
+  @keyframes load{0%{width:6%}55%{width:62%}100%{width:100%}}
+
+  /* result */
+  .res-kicker{font-family:var(--mono); font-size:14px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; margin-bottom:12px; opacity:.8}
+  h1.res{font-size:clamp(40px,9.5vw,82px); font-weight:900; line-height:.92; letter-spacing:-.035em; margin:0 0 20px}
+  .res-blurb{font-size:clamp(16px,2.5vw,19px); line-height:1.55; max-width:34ch; margin:0 auto 30px; font-weight:500}
+  .cards{display:grid; grid-template-columns:1fr; gap:10px; max-width:520px; margin:0 auto 30px; text-align:left}
+  .rc{background:var(--paper); border-radius:14px; padding:15px 18px}
+  .rc .lab{font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.55; margin-bottom:5px}
+  .rc .val{font-size:15.5px; font-weight:600; line-height:1.45; color:var(--ink)}
+  .res-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:8px}
+
+  /* email cta */
+  .cta{margin:30px auto 0; max-width:520px; background:var(--ink); color:var(--paper); border-radius:22px; padding:28px 24px 26px; text-align:center}
+  .cta h3{font-size:clamp(21px,3.4vw,26px); font-weight:900; line-height:1.08; letter-spacing:-.01em; margin-bottom:8px}
+  .cta p{font-size:14.5px; line-height:1.5; opacity:.82; max-width:34ch; margin:0 auto 18px}
+  .form{display:flex; gap:9px; max-width:420px; margin:0 auto}
+  .form input{flex:1; min-width:0; font-family:var(--sans); font-size:16px; padding:15px 16px; border-radius:12px;
+    border:2px solid transparent; background:var(--paper); color:var(--ink); font-weight:500}
+  .form input:focus{outline:none; border-color:var(--accent)}
+  .form button{flex:none; font-family:var(--sans); font-weight:800; font-size:15px; cursor:pointer;
+    background:var(--accent); color:var(--ink); border:none; border-radius:12px; padding:0 20px}
+  .form button:hover{filter:brightness(1.05)}
+  .hp{position:absolute; left:-9999px; width:1px; height:1px; opacity:0}
+  .cta .done{font-size:17px; font-weight:800; padding:8px 0}
+  .cta .microcta{font-family:var(--mono); font-size:12px; opacity:.6; margin-top:12px}
+
+  .foot{margin-top:34px; font-family:var(--mono); font-size:12px; opacity:.55; letter-spacing:.02em}
+  .foot a{color:inherit}
+
+  /* toast */
+  #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--paper); font-weight:700; font-size:14px; padding:12px 20px; border-radius:999px;
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:60}
+  #toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  /* entrances */
+  @keyframes rise{from{opacity:0; transform:translateY(22px)}to{opacity:1; transform:translateY(0)}}
+  @keyframes pop{0%{opacity:0; transform:scale(.9)}60%{transform:scale(1.02)}100%{opacity:1; transform:scale(1)}}
+  .rise{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+  .pop{animation:pop .55s cubic-bezier(.22,1,.36,1) both}
+  .stagger>*{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+  .stagger>*:nth-child(1){animation-delay:.04s}
+  .stagger>*:nth-child(2){animation-delay:.10s}
+  .stagger>*:nth-child(3){animation-delay:.16s}
+  .stagger>*:nth-child(4){animation-delay:.22s}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"><div id="barfill"></div></div>
+<main id="app" aria-live="polite"></main>
+<div id="toast" role="status"></div>
+
+<script>
+/* =========================================================================
+   Config: waitlist capture. Posts to a Supabase table (anon insert-only).
+   The anon key is public by design (RLS protects the data). To point this at
+   a different email tool, swap SUBMIT() below.
+   ========================================================================= */
+var CONFIG = {
+  SUPABASE_URL: "https://sldqhmzqqshikpspgfsb.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsZHFobXpxcXNoaWtwc3BnZnNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MDEyMzksImV4cCI6MjA5MjM3NzIzOX0.2FOWIltoQk35vKpsVdfn6TXMqmhqBHMbduCYJny4hAQ",
+  TABLE: "course_waitlist"
+};
+
+/* =========================================================================
+   Questions. Each option carries weights [GenZ, Millennial, GenX, Boomer].
+   ========================================================================= */
+var Q = [
+ {q:"First things first. What are you actually selling?", a:[
+   ["A hyped app or digital thing people find online",[2,1,0,0]],
+   ["A lifestyle or experience brand people fall for",[0,2,0,0]],
+   ["A practical tool that saves time or money",[0,0,2,1]],
+   ["A service people trust with something that matters",[0,0,1,2]]]},
+ {q:"Your price tag?", a:[
+   ["Cheap enough to buy on a whim",[2,1,0,0]],
+   ["A treat-yourself splurge",[1,2,0,0]],
+   ["Priced on clear value, they'll compare",[0,0,2,1]],
+   ["An investment they want to feel safe making",[0,0,1,2]]]},
+ {q:"Where do you picture someone FINDING you?", a:[
+   ["On their For You page at midnight",[2,0,0,0]],
+   ["In a friend's story or a creator's post",[1,2,0,0]],
+   ["A Google search the moment they need it",[0,0,2,1]],
+   ["A recommendation from someone they trust",[0,0,1,2]]]},
+ {q:"Pick your brand's vibe:", a:[
+   ["Chaotic, funny, a little unhinged",[2,0,0,0]],
+   ["Polished, aspirational, very aesthetic",[0,2,0,0]],
+   ["Straight-talking and useful",[0,0,2,1]],
+   ["Warm, steady, dependable",[0,0,1,2]]]},
+ {q:"Your dream customer's phone. What's on the home screen?", a:[
+   ["TikTok, Snap, a photo-dump app",[2,0,0,0]],
+   ["Instagram, Spotify, a habit tracker",[0,2,0,0]],
+   ["Facebook, Gmail, the banking app",[0,0,2,1]],
+   ["Facebook, the weather, the news",[0,0,1,2]]]},
+ {q:"How do they WANT to hear from you?", a:[
+   ["A meme that happens to be an ad",[2,0,0,0]],
+   ["A genuinely beautiful email",[0,2,1,0]],
+   ["A clear offer, no fluff",[0,0,2,1]],
+   ["A real human, maybe even a call",[0,0,0,2]]]},
+ {q:"What actually makes them buy?", a:[
+   ["Everyone's talking about it right now",[2,0,0,0]],
+   ["It fits exactly who they are",[0,2,0,0]],
+   ["It's obviously worth the money",[0,0,2,1]],
+   ["They trust you. Full stop.",[0,0,1,2]]]},
+ {q:"Attention span you're designing for:", a:[
+   ["Three seconds, tops",[2,0,0,0]],
+   ["A good scroll",[1,2,0,0]],
+   ["A full read, if it's worth it",[0,0,2,1]],
+   ["As long as it takes to be sure",[0,0,1,2]]]},
+ {q:"Your product in one word:", a:[
+   ["Trendy",[2,0,0,0]],
+   ["Aesthetic",[0,2,0,0]],
+   ["Practical",[0,0,2,0]],
+   ["Reliable",[0,0,1,2]]]},
+ {q:"The review that would make your whole week:", a:[
+   ['"no because why is this so real"',[2,0,0,0]],
+   ['"obsessed, it is so ME"',[0,2,0,0]],
+   ['"does exactly what it says"',[0,0,2,1]],
+   ['"wonderful service, real people"',[0,0,1,2]]]},
+ {q:"Your customer, the second an ad appears:", a:[
+   ["Skips in 0.2 seconds",[2,0,0,0]],
+   ["Ignores it unless it's gorgeous",[0,2,0,0]],
+   ["Tolerates it if it's honest",[0,0,2,1]],
+   ["Actually reads it",[0,0,1,2]]]},
+ {q:"Best way to launch something new:", a:[
+   ["Seed it with a wave of TikTok creators",[2,1,0,0]],
+   ["An Instagram push plus email",[0,2,0,0]],
+   ["A Facebook group plus email",[0,0,2,1]],
+   ["Email and a personal touch",[0,0,1,2]]]},
+ {q:"What do they care about MOST?", a:[
+   ["Is it cool?",[2,0,0,0]],
+   ["Does it fit my life?",[0,2,0,0]],
+   ["Is it worth it?",[0,0,2,0]],
+   ["Can I trust it?",[0,0,1,2]]]},
+ {q:"They find out about new things:", a:[
+   ["Before everyone else does",[2,0,0,0]],
+   ["From creators they follow",[1,2,0,0]],
+   ["Once it's proven and reviewed",[0,0,2,1]],
+   ["From friends and family",[0,0,1,2]]]},
+ {q:"How they pay:", a:[
+   ["Apple Pay, two taps, done",[2,1,0,0]],
+   ["Saved card, zero thought",[0,2,0,0]],
+   ["Card, but they eyeball the total",[0,0,2,1]],
+   ["Carefully, and it better feel secure",[0,0,1,2]]]},
+ {q:"If your brand had a face, it'd be:", a:[
+   ["A 22-year-old creator",[2,0,0,0]],
+   ["A 33-year-old founder with taste",[0,2,0,0]],
+   ["A no-nonsense expert",[0,0,2,1]],
+   ["A familiar, trusted face",[0,0,1,2]]]},
+ {q:"Content that converts them:", a:[
+   ["A 12-second video",[2,0,0,0]],
+   ["A carousel and a story",[0,2,0,0]],
+   ["A helpful article or a real review",[0,0,2,1]],
+   ["A clear, no-surprises explainer",[0,0,1,2]]]},
+ {q:"Their biggest fear buying online:", a:[
+   ["That it's cringe",[2,0,0,0]],
+   ['That it is not "them"',[0,2,0,0]],
+   ["That it's a waste of money",[0,0,2,1]],
+   ["That it isn't safe or legit",[0,0,1,2]]]},
+ {q:"How much do they research first?", a:[
+   ["Impulse. Vibes only.",[2,0,0,0]],
+   ["A quick scan of the reviews",[1,2,0,0]],
+   ["Compare a few options",[0,0,2,1]],
+   ["Ask around, then verify",[0,0,1,2]]]},
+ {q:"Be honest. Who do you WISH your customer was?", a:[
+   ["Young and setting the trends",[2,0,0,0]],
+   ["In their prime spending years",[0,2,0,0]],
+   ["Established, with real money",[0,0,2,1]],
+   ["Loyal for life",[0,0,1,2]]]}
+];
+
+/* =========================================================================
+   Results. color = screen background; light=true means ink text on it.
+   ========================================================================= */
+var R = {
+ Z:{name:"The Scroll-Stoppers", color:"#ff6f5e", light:false,
+   kick:"Your people are Gen Z",
+   blurb:"They live on TikTok and Reels, decide in about three seconds, and can smell a corporate try-hard from space. Win them with fast, native, slightly-unpolished video and values you actually mean.",
+   where:"TikTok, Instagram Reels, YouTube Shorts, and the comments. Creators over ads, every time.",
+   how:"Fast, funny, honest, un-corporate. Sound like a person, not a brand. Trends move in days, so move with them.",
+   watch:"They punish anything that smells like an ad or a lie. The second you look like you're selling, you've lost them."},
+ M:{name:"The Nostalgia Buyers", color:"#b57bff", light:false,
+   kick:"Your people are Millennials",
+   blurb:"They grew up online and will pay for things that make life feel good. They read the reviews, trust the creators they follow, and fall for a brand with a story (bonus points for a throwback).",
+   where:"Instagram, email, YouTube, and podcasts. A strong email list is gold here.",
+   how:"Warm, story-driven, a little aspirational and a little nostalgic. Show the experience, not just the product.",
+   watch:"They've seen every playbook. Be genuinely useful or genuinely delightful, or they scroll on."},
+ X:{name:"The Quiet Powerhouse", color:"#1f8a5b", light:false,
+   kick:"Your people are Gen X",
+   blurb:"The most overlooked generation and one of the most loaded. Skeptical, practical, and loyal once you earn it. They want value and proof, not vibes.",
+   where:"Facebook, email, YouTube, and Google search. They look you up before they buy.",
+   how:"Straight talk, no hype. Show the value, show the proof, respect their time. Deliver and they stay for years.",
+   watch:"Skip the trend-chasing and the slang. It reads as fake, and they'll tune you out instantly."},
+ B:{name:"The Loyalists", color:"#2f6fe0", light:false,
+   kick:"Your people are Boomers",
+   blurb:"Under-marketed to and ready to spend. They value trust, clarity, and real service. Win them once and they stay, and they tell their friends.",
+   where:"Facebook, email, search, and yes, sometimes the phone. Meet them where they already are.",
+   how:"Clear, respectful, benefit-first. Bigger type, plainer words, an obvious next step. No jargon, ever.",
+   watch:"Don't assume they aren't online. They are. Assume they won't tolerate tiny text or a confusing checkout."},
+ ZM:{name:"The Culture Setters", color:"#ff4f8b", light:false,
+   kick:"Your people are Gen Z + Millennials",
+   blurb:"The internet-native middle: young enough to set the trend, old enough to buy it. They discover on TikTok and decide on Instagram, and they move fast when something feels like them.",
+   where:"TikTok plus Instagram, creators, and email to catch them when the hype cools.",
+   how:"Culture-fluent and quick, but back it with a real reason to buy. Fun on the surface, substance underneath.",
+   watch:"Two crowds with different patience levels. Hook on video, then give the Millennials the detail they want."},
+ MX:{name:"The Pragmatic Dreamers", color:"#12a39b", light:false,
+   kick:"Your people are Millennials + Gen X",
+   blurb:"They want the nice thing AND the smart buy. Aspirational enough to care how it looks, grown-up enough to ask if it's worth it. The sweet spot of taste and disposable income.",
+   where:"Instagram plus Facebook, email, and YouTube. Reviews and word of mouth carry real weight.",
+   how:"Make it desirable and make it make sense. Show the experience, then show the value plainly underneath.",
+   watch:"Lean too trendy and you lose Gen X. Lean too dry and you lose the Millennials. Hold both."},
+ XB:{name:"The Establishment", color:"#3a4bb0", light:false,
+   kick:"Your people are Gen X + Boomers",
+   blurb:"Settled, skeptical, and holding most of the money. They don't chase trends. They reward trust, clarity, and a company that's clearly going to be around next year.",
+   where:"Facebook, email, and search. Plus real proof: reviews, guarantees, a human they can reach.",
+   how:"Clear and credible. Lead with the benefit, back it with proof, make it easy and safe to say yes.",
+   watch:"Hype, slang, and pressure tactics all backfire. Patience and proof win. Rushing them loses them."},
+ ALL:{name:"The Whole Table", color:"#f5d874", light:true,
+   kick:"Your people are, well, everyone",
+   blurb:"Your product cuts across generations, which is a gift and a trap. The move isn't to pick one lane. It's to change the MESSAGE per platform while the product stays the same.",
+   where:"A real channel mix: short video for the young end, email and Facebook for the older end, search underneath it all.",
+   how:"One product, many messages. Same value, retold in each platform's native language and to each group's real motivation.",
+   watch:"Don't flatten it into one bland message for all. Generic reaches no one. Segment the message, not the product."}
+};
+
+/* ------------------------------------------------------------------ */
+var app = document.getElementById("app");
+var bar = document.getElementById("bar");
+var barfill = document.getElementById("barfill");
+var state = { i:0, ans:[] };
+var LOADS = ["Reading the room","Profiling your people","Doing the math","Choosing your channels","Almost there"];
+
+function setAccent(c){ document.documentElement.style.setProperty("--accent", c); }
+function setBg(light){ document.body.style.color = light ? "var(--ink)" : "var(--paper)"; }
+
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("on")},1800);
+}
+
+var PALETTE=["#f5d874","#8ee0b0","#ff8f7a","#8fb8ff","#c79cff","#ffd15c","#7ed957"];
+
+function intro(){
+  bar.classList.remove("on");
+  setAccent("#f5d874"); document.body.style.color="var(--ink)";
+  app.innerHTML =
+   '<div class="wrap"><div class="maxw rise">'+
+   '<div class="kicker">A <b>2-minute</b> quiz for founders</div>'+
+   '<h1 class="big">Who are you<br>even talking to?</h1>'+
+   '<p class="lede">You built the thing. But who is it actually FOR? Answer 20 fast questions and find out which generation you should be marketing to, and exactly where to reach them.</p>'+
+   '<button class="btn" id="start">Find my people</button>'+
+   '<div class="finehint">20 questions. No wrong answers. (Okay, a few wrong answers.)</div>'+
+   '</div></div>';
+  document.getElementById("start").onclick=function(){ state={i:0,ans:[]}; question(); };
+}
+
+function question(){
+  var idx=state.i, item=Q[idx];
+  bar.classList.add("on");
+  barfill.style.width = ((idx)/Q.length*100)+"%";
+  setAccent(PALETTE[idx % PALETTE.length]);
+  document.body.style.color="var(--ink)";
+  var back = idx>0 ? '<button class="backbtn" id="back">&larr; Back</button>' : '';
+  var ansHtml = item.a.map(function(o,k){
+    return '<button class="ans" data-k="'+k+'"><span class="k">'+(k+1)+'</span><span>'+o[0]+'</span></button>';
+  }).join("");
+  app.innerHTML =
+   '<div class="wrap">'+back+
+   '<div class="maxw">'+
+   '<div class="qtop rise">Question '+(idx+1)+' of '+Q.length+'</div>'+
+   '<h2 class="qtext rise">'+item.q+'</h2>'+
+   '<div class="answers stagger">'+ansHtml+'</div>'+
+   '</div></div>';
+  Array.prototype.forEach.call(document.querySelectorAll(".ans"), function(btn){
+    btn.onclick=function(){ pick(idx, +btn.dataset.k, btn); };
+  });
+  if(idx>0) document.getElementById("back").onclick=function(){ state.i--; question(); };
+}
+
+function pick(idx, k, btn){
+  state.ans[idx]=k;
+  Array.prototype.forEach.call(document.querySelectorAll(".ans"), function(b){ b.style.pointerEvents="none"; });
+  btn.classList.add("sel");
+  barfill.style.width = ((idx+1)/Q.length*100)+"%";
+  setTimeout(function(){
+    if(idx+1 < Q.length){ state.i=idx+1; question(); }
+    else calculating();
+  }, 260);
+}
+
+function calculating(){
+  bar.classList.remove("on");
+  setAccent("#1b241f"); document.body.style.color="var(--paper)";
+  var li=0;
+  app.innerHTML =
+   '<div class="wrap calc"><div class="maxw pop">'+
+   '<div class="kicker" style="opacity:.85">Hang tight</div>'+
+   '<h2 class="qtext" id="loadtxt" style="color:var(--paper)">'+LOADS[0]+'...</h2>'+
+   '<div class="loadbar"><i></i></div>'+
+   '</div></div>';
+  var iv=setInterval(function(){ li=(li+1)%LOADS.length; var el=document.getElementById("loadtxt"); if(el) el.textContent=LOADS[li]+"..."; },340);
+  setTimeout(function(){ clearInterval(iv); result(score()); }, 1750);
+}
+
+function score(){
+  var t=[0,0,0,0];
+  state.ans.forEach(function(k, idx){ var w=Q[idx].a[k][1]; for(var g=0;g<4;g++) t[g]+=w[g]; });
+  var order=["Z","M","X","B"];
+  var total=t[0]+t[1]+t[2]+t[3] || 1;
+  var arr=order.map(function(g,ix){return {g:g, ix:ix, v:t[ix]};}).sort(function(a,b){return b.v-a.v;});
+  var top=arr[0], sec=arr[1];
+  var share=top.v/total;
+  if(share>=0.42 || top.v >= sec.v*1.45) return top.g;
+  if(Math.abs(top.ix-sec.ix)===1 && share>=0.30){
+    var lo=Math.min(top.ix,sec.ix), hi=Math.max(top.ix,sec.ix);
+    return order[lo]+order[hi];
+  }
+  return "ALL";
+}
+
+function result(key){
+  var r=R[key]||R.ALL;
+  state.result=r;
+  setAccent(r.color); setBg(r.light);
+  bar.classList.remove("on");
+  app.innerHTML =
+   '<div class="wrap"><div class="maxw">'+
+   '<div class="res-kicker rise">'+r.kick+'</div>'+
+   '<h1 class="res pop">'+r.name+'</h1>'+
+   '<p class="res-blurb rise">'+r.blurb+'</p>'+
+   '<div class="cards stagger">'+
+     '<div class="rc"><div class="lab">Where to reach them</div><div class="val">'+r.where+'</div></div>'+
+     '<div class="rc"><div class="lab">How to talk to them</div><div class="val">'+r.how+'</div></div>'+
+     '<div class="rc"><div class="lab">Watch out</div><div class="val">'+r.watch+'</div></div>'+
+   '</div>'+
+   '<div class="res-actions rise">'+
+     '<button class="btn" id="share">Share my result</button>'+
+     '<button class="btn ghost" id="again">Retake</button>'+
+   '</div>'+
+   ctaHtml()+
+   '<div class="foot">A free tool by <a href="https://haileivera.gumroad.com" target="_blank" rel="noopener">Hailei Schatz</a></div>'+
+   '</div></div>';
+  document.getElementById("again").onclick=function(){ intro(); };
+  document.getElementById("share").onclick=function(){ shareResult(r); };
+  wireForm(key);
+  window.scrollTo(0,0);
+}
+
+function ctaHtml(){
+  return '<div class="cta rise">'+
+    '<h3>Now go get them.</h3>'+
+    '<p>Knowing WHO is half the battle. The full playbook, the platform-by-platform social strategy, is coming. Get on the list and be first in.</p>'+
+    '<form class="form" id="wl" novalidate>'+
+      '<input type="text" class="hp" id="company" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+      '<input type="email" id="email" placeholder="you@email.com" autocomplete="email" required>'+
+      '<button type="submit">Get on the list</button>'+
+    '</form>'+
+    '<div class="microcta">No spam. One email when it launches.</div>'+
+  '</div>';
+}
+
+function wireForm(key){
+  var f=document.getElementById("wl"); if(!f) return;
+  f.onsubmit=function(e){
+    e.preventDefault();
+    if(document.getElementById("company").value) return;   // honeypot
+    var email=document.getElementById("email").value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("That email looks off"); return; }
+    submitEmail(email, key);
+    var cta=f.closest(".cta");
+    cta.innerHTML='<h3>You\'re in.</h3><p style="margin-bottom:0">The moment the social marketing course is live, you get the email. Now go find your people.</p>';
+  };
+}
+
+function submitEmail(email, key){
+  try{
+    fetch(CONFIG.SUPABASE_URL+"/rest/v1/"+CONFIG.TABLE, {
+      method:"POST",
+      headers:{ "apikey":CONFIG.SUPABASE_ANON_KEY, "Authorization":"Bearer "+CONFIG.SUPABASE_ANON_KEY,
+                "Content-Type":"application/json", "Prefer":"return=minimal" },
+      body: JSON.stringify({ email:email, result:key, source:"audience-quiz" })
+    }).catch(function(){});
+  }catch(e){}
+}
+
+function shareResult(r){
+  var url=location.href.split("#")[0].split("?")[0];
+  var text="I just found out who I should actually be marketing to: "+r.name+". Find your people:";
+  if(navigator.share){ navigator.share({title:"Who Are You Even Talking To?", text:text, url:url}).catch(function(){}); }
+  else { try{ navigator.clipboard.writeText(text+" "+url); toast("Link copied. Go share it."); }catch(e){ toast(url); } }
+}
+
+/* preview hook for building screenshots: ?preview=Z|M|X|B|ZM|MX|XB|ALL, or ?q=<n> */
+var _ps=new URLSearchParams(location.search);
+if(_ps.get("still")!==null){ var st=document.createElement("style"); st.textContent="*{animation:none!important;transition:none!important}"; document.head.appendChild(st); }
+var pv=_ps.get("preview"), pq=_ps.get("q");
+if(pv && R[pv]){ state.ans=[]; result(pv); }
+else if(pq!==null){ state.i=Math.max(0,Math.min(Q.length-1,+pq||0)); question(); }
+else { intro(); }
+
+/* keyboard: 1-4 answer, Enter to start/retake */
+document.addEventListener("keydown", function(e){
+  var s=document.getElementById("start"); if(s && (e.key==="Enter")){ s.click(); return; }
+  if(/^[1-4]$/.test(e.key)){ var b=document.querySelector('.ans[data-k="'+(+e.key-1)+'"]'); if(b) b.click(); }
+});
+</script>
+</body>
+</html>
