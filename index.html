@@ -106,6 +106,11 @@
   .hp{position:absolute; left:-9999px; width:1px; height:1px; opacity:0}
   .cta .done{font-size:17px; font-weight:800; padding:8px 0}
   .cta .microcta{font-family:var(--mono); font-size:12px; opacity:.6; margin-top:12px}
+  .coursebtn{display:block; text-decoration:none; text-align:center; background:var(--accent); color:var(--ink);
+    font-weight:800; font-size:17px; padding:16px 20px; border-radius:14px; margin:2px auto 4px; max-width:420px;
+    box-shadow:0 6px 0 rgba(245,216,116,.35); transition:transform .16s, box-shadow .16s}
+  .coursebtn:hover{transform:translateY(-2px); box-shadow:0 9px 0 rgba(245,216,116,.35)}
+  .wl-or{font-family:var(--mono); font-size:12px; opacity:.62; margin:18px 0 12px; letter-spacing:.02em}
 
   .foot{margin-top:34px; font-family:var(--mono); font-size:12px; opacity:.55; letter-spacing:.02em}
   .foot a{color:inherit}
@@ -432,13 +437,15 @@ function result(key){
 function ctaHtml(){
   return '<div class="cta rise">'+
     '<h3>Now go get them.</h3>'+
-    '<p>Knowing WHO is half the battle. The full playbook, the platform-by-platform social strategy, is coming. Get on the list and be first in.</p>'+
+    '<p>Knowing WHO is half the battle. The full platform-by-platform playbook is here: 8 modules and 4 tools that take you from your people to your first 1,000.</p>'+
+    '<a class="coursebtn" href="https://haileivera.gumroad.com/l/tuveuj" target="_blank" rel="noopener">Get the course, $39 &rarr;</a>'+
+    '<div class="wl-or">Not ready? Join the list for what is next.</div>'+
     '<form class="form" id="wl" novalidate>'+
       '<input type="text" class="hp" id="company" tabindex="-1" autocomplete="off" aria-hidden="true">'+
       '<input type="email" id="email" placeholder="you@email.com" autocomplete="email" required>'+
-      '<button type="submit">Get on the list</button>'+
+      '<button type="submit">Join the list</button>'+
     '</form>'+
-    '<div class="microcta">No spam. One email when it launches.</div>'+
+    '<div class="microcta">No spam. Just the good stuff.</div>'+
   '</div>';
 }
 
@@ -451,7 +458,9 @@ function wireForm(key){
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("That email looks off"); return; }
     submitEmail(email, key);
     var cta=f.closest(".cta");
-    cta.innerHTML='<h3>You\'re in.</h3><p style="margin-bottom:0">The moment the social marketing course is live, you get the email. Now go find your people.</p>';
+    cta.innerHTML='<h3>You\'re in.</h3>'+
+      '<p>You\'re on the list. Ready to actually go get them? The full playbook is one tap away.</p>'+
+      '<a class="coursebtn" href="https://haileivera.gumroad.com/l/tuveuj" target="_blank" rel="noopener">Get the course, $39 &rarr;</a>';
   };
 }
 
