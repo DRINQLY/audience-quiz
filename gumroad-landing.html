@@ -1,0 +1,68 @@
+<div class="qz">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap');
+.qz *{ margin:0; padding:0; box-sizing:border-box; }
+.qz{
+  --panel:#123339; --panel2:#0e2a30;
+  --p-ink:#f3ecdb; --p-mute:#b7cdcb; --p-gold:#e8c667; --p-line:rgba(233,220,190,.20);
+  --ink:#122f34;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --ital:'Instrument Serif',Georgia,serif;
+  --sans:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  position:relative; overflow:hidden;
+  background:linear-gradient(155deg,var(--panel),var(--panel2));
+  color:var(--p-ink); font-family:var(--sans); line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.qz::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:.06; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.qz a{ color:inherit; }
+.qz-in{ max-width:900px; margin:0 auto; padding:56px 28px 52px; position:relative; z-index:1; }
+.qz-eye{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.qz-eye .tag{ font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--panel); background:var(--p-gold); padding:5px 12px; border-radius:999px; }
+.qz-eye .ey{ font-family:var(--ital); font-style:italic; font-size:20px; color:var(--p-gold); }
+.qz-h1{ font-family:var(--serif); font-weight:900; font-size:clamp(40px,6.6vw,72px); line-height:.96; letter-spacing:-.03em; margin-bottom:20px; font-variation-settings:"opsz" 144; }
+.qz-h1 em{ font-style:italic; color:var(--p-gold); }
+.qz-lede{ font-size:clamp(16px,2.2vw,19px); line-height:1.6; max-width:54ch; margin-bottom:32px; color:var(--p-mute); }
+.qz-cta{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.qz-buy{ display:inline-flex; align-items:center; gap:10px; background:var(--p-gold); color:var(--panel); font-family:var(--sans);
+  font-weight:800; font-size:17px; padding:17px 34px; border-radius:999px; border:none; cursor:pointer; text-decoration:none;
+  box-shadow:0 8px 0 rgba(6,32,38,.4); transition:transform .18s, box-shadow .18s; }
+.qz-buy:hover{ transform:translateY(-3px); box-shadow:0 12px 0 rgba(6,32,38,.4); }
+.qz-free{ font-family:var(--sans); font-size:14px; font-weight:600; color:var(--p-mute); }
+.qz-chips{ display:flex; gap:11px; flex-wrap:wrap; margin-top:32px; }
+.qz-chip{ font-size:15px; font-weight:700; padding:10px 20px; border-radius:999px; border:1px solid var(--p-line); color:var(--p-ink); }
+.qz-chip.on{ background:var(--p-gold); color:var(--panel); border-color:var(--p-gold); }
+.qz-band{ border-top:1px solid var(--p-line); margin-top:44px; padding-top:32px; }
+.qz-band h2{ font-family:var(--serif); font-weight:900; font-size:clamp(22px,3.4vw,30px); letter-spacing:-.01em; margin-bottom:20px; }
+.qz-list{ list-style:none; max-width:660px; }
+.qz-list li{ display:flex; gap:14px; align-items:baseline; padding:14px 0; border-bottom:1px solid var(--p-line); font-size:16px; font-weight:500; color:var(--p-ink); line-height:1.45; }
+.qz-list li:last-child{ border-bottom:none; }
+.qz-list li b{ flex:none; font-family:var(--serif); font-style:italic; font-weight:700; color:var(--p-gold); font-size:17px; }
+.qz-note{ font-size:14px; color:var(--p-mute); margin-top:26px; }
+.qz-note a{ color:var(--p-gold); text-decoration:underline; text-underline-offset:3px; }
+</style>
+<div class="qz-in">
+  <div class="qz-eye"><span class="tag">Free</span><span class="ey">A two-minute tool</span></div>
+  <h1 class="qz-h1" data-gumroad-field="name">Who are you <em>even talking to?</em></h1>
+  <p class="qz-lede">You built the thing. But who is it actually for? Answer 20 fast questions and find out which generation you should be marketing to, and exactly where and how to reach them. Claim it and the quiz opens right up.</p>
+  <div class="qz-cta">
+    <a class="qz-buy" data-gumroad-action="buy" href="#">Take the quiz <span aria-hidden="true">&rarr;</span></a>
+    <span class="qz-free">Free &middot; instant</span>
+  </div>
+  <div class="qz-chips">
+    <span class="qz-chip on">Gen Z?</span>
+    <span class="qz-chip">Millennials?</span>
+    <span class="qz-chip">Gen X?</span>
+    <span class="qz-chip">Everyone?</span>
+  </div>
+  <div class="qz-band">
+    <h2 class="serif">What you'll walk away with</h2>
+    <ul class="qz-list">
+      <li><b>01</b><span>The generation, or mix, you should actually be marketing to.</span></li>
+      <li><b>02</b><span>The exact platforms to reach them on.</span></li>
+      <li><b>03</b><span>How to talk to them, and the one thing that makes them tune out.</span></li>
+    </ul>
+    <p class="qz-note">The free first step. When you're ready for the whole plan, the full playbook, <a href="https://haileivera.gumroad.com/l/tuveuj">Now Go Get Them</a>, picks up exactly where this leaves off.</p>
+  </div>
+</div>
+</div>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Who Are You Even Talking To? A Marketing Quiz for Founders</title>
-<meta name="description" content="A 2-minute quiz that tells you which generation you should actually be marketing to, and where to find them. Free, by Hailei Schatz.">
+<meta name="description" content="A 2-minute quiz that tells you which generation you should actually be marketing to, and where to find them. Free, by Hailei.">
 <link rel="canonical" href="https://drinqly.github.io/audience-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Who Are You Even Talking To?">
@@ -16,15 +16,18 @@
 <meta name="twitter:description" content="A 2-minute marketing quiz for founders. Find your people.">
 <meta name="twitter:image" content="https://drinqly.github.io/audience-quiz/og.png">
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=DM+Sans:wght@400;500;600;700;800;900&display=swap');
   *{margin:0;padding:0;box-sizing:border-box}
   :root{
-    --ink:#1b241f; --paper:#fbfaf5; --line:rgba(27,36,31,.14);
-    --accent:#f5d874;               /* set per-question by JS */
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+    --cream:#f1ead8; --ink:#122f34; --paper:#faf5e9; --line:rgba(18,51,56,.14);
+    --gold:#a9781f; --gold-bright:#c69936; --gold-soft:rgba(198,153,54,.35); --teal:#0e7c8b;
+    --accent:#c69936;               /* per-question/result accent, set by JS */
+    --serif:'Fraunces',Georgia,'Times New Roman',serif;
+    --sans:'DM Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
     --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
   }
   html,body{height:100%}
-  body{font-family:var(--sans); color:var(--ink); background:var(--accent);
+  body{font-family:var(--sans); color:var(--ink); background:var(--cream);
     -webkit-font-smoothing:antialiased; overflow-x:hidden;
     transition:background .45s cubic-bezier(.22,1,.36,1)}
   ::selection{background:var(--ink); color:var(--paper)}
@@ -32,7 +35,7 @@
   /* progress */
   #bar{position:fixed; top:0; left:0; right:0; height:8px; background:rgba(27,36,31,.12); z-index:50; opacity:0; transition:opacity .3s}
   #bar.on{opacity:1}
-  #barfill{height:100%; width:0; background:var(--ink); transition:width .45s cubic-bezier(.22,1,.36,1)}
+  #barfill{height:100%; width:0; background:var(--accent); transition:width .45s cubic-bezier(.22,1,.36,1)}
 
   .wrap{min-height:100%; min-height:100dvh; display:flex; flex-direction:column;
     justify-content:center; align-items:center; padding:48px 22px 40px; text-align:center; position:relative}
@@ -42,7 +45,7 @@
     text-transform:uppercase; margin-bottom:22px; opacity:.72}
   .kicker b{background:var(--ink); color:var(--accent); padding:3px 8px; border-radius:5px; letter-spacing:.14em}
 
-  h1.big{font-size:clamp(38px,8.6vw,72px); font-weight:900; line-height:.96; letter-spacing:-.03em; margin:0 0 20px}
+  h1.big{font-family:var(--serif); font-size:clamp(38px,8.6vw,72px); font-weight:900; line-height:.96; letter-spacing:-.03em; margin:0 0 20px}
   .lede{font-size:clamp(16px,2.4vw,19px); line-height:1.5; max-width:30ch; margin:0 auto 34px; font-weight:500; opacity:.85}
 
   .btn{appearance:none; border:none; cursor:pointer; font-family:var(--sans); font-weight:800;
@@ -58,7 +61,7 @@
 
   /* question screen */
   .qtop{font-family:var(--mono); font-size:14px; font-weight:700; letter-spacing:.14em; opacity:.7; margin-bottom:18px}
-  .qtext{font-size:clamp(26px,5.4vw,40px); font-weight:900; line-height:1.06; letter-spacing:-.02em; margin:0 auto 30px; max-width:18ch}
+  .qtext{font-family:var(--serif); font-size:clamp(26px,5.4vw,40px); font-weight:900; line-height:1.06; letter-spacing:-.02em; margin:0 auto 30px; max-width:18ch}
   .answers{display:flex; flex-direction:column; gap:12px; width:100%; max-width:520px; margin:0 auto}
   .ans{display:flex; align-items:center; gap:14px; text-align:left; width:100%;
     background:var(--paper); color:var(--ink); border:2px solid transparent; border-radius:16px;
@@ -84,7 +87,7 @@
 
   /* result */
   .res-kicker{font-family:var(--mono); font-size:14px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; margin-bottom:12px; opacity:.8}
-  h1.res{font-size:clamp(40px,9.5vw,82px); font-weight:900; line-height:.92; letter-spacing:-.035em; margin:0 0 20px}
+  h1.res{font-family:var(--serif); color:var(--accent); font-size:clamp(40px,9.5vw,82px); font-weight:900; line-height:.92; letter-spacing:-.035em; margin:0 0 20px}
   .res-blurb{font-size:clamp(16px,2.5vw,19px); line-height:1.55; max-width:34ch; margin:0 auto 30px; font-weight:500}
   .cards{display:grid; grid-template-columns:1fr; gap:10px; max-width:520px; margin:0 auto 30px; text-align:left}
   .rc{background:var(--paper); border-radius:14px; padding:15px 18px}
@@ -94,22 +97,22 @@
 
   /* email cta */
   .cta{margin:30px auto 0; max-width:520px; background:var(--ink); color:var(--paper); border-radius:22px; padding:28px 24px 26px; text-align:center}
-  .cta h3{font-size:clamp(21px,3.4vw,26px); font-weight:900; line-height:1.08; letter-spacing:-.01em; margin-bottom:8px}
+  .cta h3{font-family:var(--serif); font-size:clamp(21px,3.4vw,26px); font-weight:900; line-height:1.08; letter-spacing:-.01em; margin-bottom:8px}
   .cta p{font-size:14.5px; line-height:1.5; opacity:.82; max-width:34ch; margin:0 auto 18px}
   .form{display:flex; gap:9px; max-width:420px; margin:0 auto}
   .form input{flex:1; min-width:0; font-family:var(--sans); font-size:16px; padding:15px 16px; border-radius:12px;
     border:2px solid transparent; background:var(--paper); color:var(--ink); font-weight:500}
   .form input:focus{outline:none; border-color:var(--accent)}
   .form button{flex:none; font-family:var(--sans); font-weight:800; font-size:15px; cursor:pointer;
-    background:var(--accent); color:var(--ink); border:none; border-radius:12px; padding:0 20px}
+    background:var(--gold-bright); color:var(--ink); border:none; border-radius:12px; padding:0 20px}
   .form button:hover{filter:brightness(1.05)}
   .hp{position:absolute; left:-9999px; width:1px; height:1px; opacity:0}
   .cta .done{font-size:17px; font-weight:800; padding:8px 0}
   .cta .microcta{font-family:var(--mono); font-size:12px; opacity:.6; margin-top:12px}
-  .coursebtn{display:block; text-decoration:none; text-align:center; background:var(--accent); color:var(--ink);
+  .coursebtn{display:block; text-decoration:none; text-align:center; background:var(--gold-bright); color:var(--ink);
     font-weight:800; font-size:17px; padding:16px 20px; border-radius:14px; margin:2px auto 4px; max-width:420px;
-    box-shadow:0 6px 0 rgba(245,216,116,.35); transition:transform .16s, box-shadow .16s}
-  .coursebtn:hover{transform:translateY(-2px); box-shadow:0 9px 0 rgba(245,216,116,.35)}
+    box-shadow:0 6px 0 var(--gold-soft); transition:transform .16s, box-shadow .16s}
+  .coursebtn:hover{transform:translateY(-2px); box-shadow:0 9px 0 var(--gold-soft)}
   .wl-or{font-family:var(--mono); font-size:12px; opacity:.62; margin:18px 0 12px; letter-spacing:.02em}
 
   .foot{margin-top:34px; font-family:var(--mono); font-size:12px; opacity:.55; letter-spacing:.02em}
@@ -261,49 +264,49 @@ var Q = [
    Results. color = screen background; light=true means ink text on it.
    ========================================================================= */
 var R = {
- Z:{name:"The Scroll-Stoppers", color:"#ff6f5e", light:false,
+ Z:{name:"The Scroll-Stoppers", color:"#0e7c8b", light:true,
    kick:"Your people are Gen Z",
    blurb:"They live on TikTok and Reels, decide in about three seconds, and can smell a corporate try-hard from space. Win them with fast, native, slightly-unpolished video and values you actually mean.",
    where:"TikTok, Instagram Reels, YouTube Shorts, and the comments. Creators over ads, every time.",
    how:"Fast, funny, honest, un-corporate. Sound like a person, not a brand. Trends move in days, so move with them.",
    watch:"They punish anything that smells like an ad or a lie. The second you look like you're selling, you've lost them."},
- M:{name:"The Nostalgia Buyers", color:"#b57bff", light:false,
+ M:{name:"The Nostalgia Buyers", color:"#c13584", light:true,
    kick:"Your people are Millennials",
    blurb:"They grew up online and will pay for things that make life feel good. They read the reviews, trust the creators they follow, and fall for a brand with a story (bonus points for a throwback).",
    where:"Instagram, email, YouTube, and podcasts. A strong email list is gold here.",
    how:"Warm, story-driven, a little aspirational and a little nostalgic. Show the experience, not just the product.",
    watch:"They've seen every playbook. Be genuinely useful or genuinely delightful, or they scroll on."},
- X:{name:"The Quiet Powerhouse", color:"#1f8a5b", light:false,
+ X:{name:"The Quiet Powerhouse", color:"#0a5a66", light:true,
    kick:"Your people are Gen X",
    blurb:"The most overlooked generation and one of the most loaded. Skeptical, practical, and loyal once you earn it. They want value and proof, not vibes.",
    where:"Facebook, email, YouTube, and Google search. They look you up before they buy.",
    how:"Straight talk, no hype. Show the value, show the proof, respect their time. Deliver and they stay for years.",
    watch:"Skip the trend-chasing and the slang. It reads as fake, and they'll tune you out instantly."},
- B:{name:"The Loyalists", color:"#2f6fe0", light:false,
+ B:{name:"The Loyalists", color:"#1877f2", light:true,
    kick:"Your people are Boomers",
    blurb:"Under-marketed to and ready to spend. They value trust, clarity, and real service. Win them once and they stay, and they tell their friends.",
    where:"Facebook, email, search, and yes, sometimes the phone. Meet them where they already are.",
    how:"Clear, respectful, benefit-first. Bigger type, plainer words, an obvious next step. No jargon, ever.",
    watch:"Don't assume they aren't online. They are. Assume they won't tolerate tiny text or a confusing checkout."},
- ZM:{name:"The Culture Setters", color:"#ff4f8b", light:false,
+ ZM:{name:"The Culture Setters", color:"#a9781f", light:true,
    kick:"Your people are Gen Z + Millennials",
    blurb:"The internet-native middle: young enough to set the trend, old enough to buy it. They discover on TikTok and decide on Instagram, and they move fast when something feels like them.",
    where:"TikTok plus Instagram, creators, and email to catch them when the hype cools.",
    how:"Culture-fluent and quick, but back it with a real reason to buy. Fun on the surface, substance underneath.",
    watch:"Two crowds with different patience levels. Hook on video, then give the Millennials the detail they want."},
- MX:{name:"The Pragmatic Dreamers", color:"#12a39b", light:false,
+ MX:{name:"The Pragmatic Dreamers", color:"#14808c", light:true,
    kick:"Your people are Millennials + Gen X",
    blurb:"They want the nice thing AND the smart buy. Aspirational enough to care how it looks, grown-up enough to ask if it's worth it. The sweet spot of taste and disposable income.",
    where:"Instagram plus Facebook, email, and YouTube. Reviews and word of mouth carry real weight.",
    how:"Make it desirable and make it make sense. Show the experience, then show the value plainly underneath.",
    watch:"Lean too trendy and you lose Gen X. Lean too dry and you lose the Millennials. Hold both."},
- XB:{name:"The Establishment", color:"#3a4bb0", light:false,
+ XB:{name:"The Establishment", color:"#0a66c2", light:true,
    kick:"Your people are Gen X + Boomers",
    blurb:"Settled, skeptical, and holding most of the money. They don't chase trends. They reward trust, clarity, and a company that's clearly going to be around next year.",
    where:"Facebook, email, and search. Plus real proof: reviews, guarantees, a human they can reach.",
    how:"Clear and credible. Lead with the benefit, back it with proof, make it easy and safe to say yes.",
    watch:"Hype, slang, and pressure tactics all backfire. Patience and proof win. Rushing them loses them."},
- ALL:{name:"The Whole Table", color:"#f5d874", light:true,
+ ALL:{name:"The Whole Table", color:"#8a6a1a", light:true,
    kick:"Your people are, well, everyone",
    blurb:"Your product cuts across generations, which is a gift and a trap. The move isn't to pick one lane. It's to change the MESSAGE per platform while the product stays the same.",
    where:"A real channel mix: short video for the young end, email and Facebook for the older end, search underneath it all.",
@@ -326,11 +329,11 @@ function toast(msg){
   clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("on")},1800);
 }
 
-var PALETTE=["#f5d874","#8ee0b0","#ff8f7a","#8fb8ff","#c79cff","#ffd15c","#7ed957"];
+var PALETTE=["#c69936","#0e7c8b","#7ec2ca","#a9781f","#e8c667","#0a5a66","#14808c"];
 
 function intro(){
   bar.classList.remove("on");
-  setAccent("#f5d874"); document.body.style.color="var(--ink)";
+  setAccent("#c69936"); document.body.style.color="var(--ink)";
   app.innerHTML =
    '<div class="wrap"><div class="maxw rise">'+
    '<div class="kicker">A <b>2-minute</b> quiz for founders</div>'+
@@ -378,12 +381,12 @@ function pick(idx, k, btn){
 
 function calculating(){
   bar.classList.remove("on");
-  setAccent("#1b241f"); document.body.style.color="var(--paper)";
+  setAccent("#c69936"); document.body.style.color="var(--ink)";
   var li=0;
   app.innerHTML =
    '<div class="wrap calc"><div class="maxw pop">'+
    '<div class="kicker" style="opacity:.85">Hang tight</div>'+
-   '<h2 class="qtext" id="loadtxt" style="color:var(--paper)">'+LOADS[0]+'...</h2>'+
+   '<h2 class="qtext" id="loadtxt" style="color:var(--ink)">'+LOADS[0]+'...</h2>'+
    '<div class="loadbar"><i></i></div>'+
    '</div></div>';
   var iv=setInterval(function(){ li=(li+1)%LOADS.length; var el=document.getElementById("loadtxt"); if(el) el.textContent=LOADS[li]+"..."; },340);
@@ -426,7 +429,7 @@ function result(key){
      '<button class="btn ghost" id="again">Retake</button>'+
    '</div>'+
    ctaHtml()+
-   '<div class="foot">A free tool by <a href="https://haileivera.gumroad.com" target="_blank" rel="noopener">Hailei Schatz</a></div>'+
+   '<div class="foot">A free tool by <a href="https://haileivera.gumroad.com" target="_blank" rel="noopener">Hailei</a></div>'+
    '</div></div>';
   document.getElementById("again").onclick=function(){ intro(); };
   document.getElementById("share").onclick=function(){ shareResult(r); };
